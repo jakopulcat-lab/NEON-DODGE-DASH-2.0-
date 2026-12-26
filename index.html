@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><title>Neon Dodge & Dash v8</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none}
+body{background:#070913;color:#fff;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden}
+#w{position:relative;width:820px;height:580px;border:2px solid #00f3ff;border-radius:12px;overflow:hidden;background:#05070e}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
+#hud{position:absolute;top:10px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;font-size:13px;font-weight:700;z-index:5}
+.g{display:flex;gap:8px;align-items:center}
+.b{background:rgba(10,15,30,.85);border:1px solid rgba(0,243,255,.45);padding:4px 9px;border-radius:6px}
+.cn{color:#ffd700;border-color:rgba(255,215,0,.5)}
+.bw{width:58px;height:8px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:4px}
+#sb,#ab{width:100%;height:100%;background:#00f3ff}
+.ov{position:absolute;inset:0;background:rgba(5,7,15,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;z-index:10}
+.hide{display:none!important}
+h1{font-size:32px;color:#00f3ff;text-shadow:0 0 15px #00f3ff;margin-bottom:6px}
+h2{font-size:24px;color:#00f3ff;margin-bottom:8px}
+.sub{color:#b8c7e0;font-size:13.5px;max-width:630px;margin-bottom:12px}
+.ct{display:grid;grid-template-columns:1fr 1fr;gap:6px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:8px;margin-bottom:14px;font-size:12.5px;text-align:left}
+.k{color:#ff007f;font-weight:700}
+.r{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{background:linear-gradient(90deg,#00f3ff,#0088ff);color:#05070e;border:none;padding:9px 20px;font-size:14px;font-weight:700;border-radius:8px;cursor:pointer}
+button:hover:not(:disabled){transform:scale(1.03)}
+button.s{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(0,243,255,.5)}
+button.gld{background:linear-gradient(90deg,#ffd700,#ffaa00);color:#140f00}
+button.adm{background:linear-gradient(90deg,#ff0055,#ff7700,#ffd700);color:#090005}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tb{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;justify-content:center}
+.t{padding:6px 14px;font-size:13px;background:rgba(255,255,255,.08);color:#b8c7e0;border:1px solid rgba(255,255,255,.15)}
+.t.a{background:#00f3ff;color:#05070e;border-color:#00f3ff}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:100%;max-width:760px;max-height:345px;overflow-y:auto;padding:4px;margin-bottom:12px}
+.c{background:rgba(15,22,42,.9);border:1px solid rgba(255,255,255,.15);border-radius:9px;padding:9px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.c.sl{border-color:#39ff14;box-shadow:0 0 10px rgba(57,255,20,.25)}
+.c.lg{border-color:#ffd700;background:linear-gradient(180deg,rgba(50,35,5,.92),rgba(15,22,42,.92))}
+.c.hk{border-color:#00ff66;background:linear-gradient(180deg,rgba(4,42,18,.95),rgba(10,18,32,.95))}
+.c.ad{border-color:#ff0055;background:linear-gradient(180deg,rgba(65,5,25,.95),rgba(20,10,35,.95));box-shadow:0 0 16px rgba(255,0,85,.35)}
+.tt{font-weight:700;font-size:13.5px;margin-bottom:3px}
+.ds{font-size:11px;color:#9fb2d1;margin-bottom:7px;min-height:34px}
+.c button{width:100%;padding:5px 6px;font-size:12px}
+.pc{width:26px;height:26px;border-radius:50%;margin-bottom:5px}
+.ps{width:38px;height:8px;border-radius:3px;margin:8px 0 12px;transform:rotate(-25deg)}
+.pl{width:100%;height:28px;border-radius:5px;margin-bottom:5px;border:1px solid rgba(255,255,255,.2)}
+#ap{position:absolute;top:48px;right:14px;width:270px;background:rgba(12,6,22,.94);border:2px solid #ff0055;border-radius:10px;padding:12px;z-index:20;box-shadow:0 0 25px rgba(255,0,85,.5);text-align:left}
+#ap h3{color:#ff2a55;font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ab{padding:6px 5px;font-size:11px;border-radius:6px;background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,0,85,.45);text-align:center}
+.ab:hover{background:#ff0055}
+.ab.on{background:#39ff14;color:#05070e;border-color:#39ff14}
+</style></head><body>
+<div id="w">
+  <canvas id="c" width="820" height="580"></canvas>
+  <div id="hud">
+    <div class="g">
+      <div class="b">Счёт: <span id="sc">0</span></div>
+      <div class="b cn">Монеты: <span id="cn">0</span> 🪙</div>
+      <div class="b" id="lb" style="color:#b8c7e0">Кибер-Сетка</div>
+    </div>
+    <div class="g">
+      <div class="b" id="shb" style="display:none;color:#39ff14;border-color:#39ff14">ЩИТ</div>
+      <div class="b" id="stb" style="display:none;color:#ffd700;border-color:#ffd700">ЭФФЕКТ</div>
+      <div class="b">Меч:<div class="bw"><div id="sb"></div></div></div>
+      <div class="b">Скилл [У]:<div class="bw"><div id="ab"></div></div></div>
+      <button id="snd" class="s" style="pointer-events:auto;padding:3px 8px;font-size:12px">🔊</button>
+    </div>
+  </div>
+  <div id="ap" class="hide">
+    <h3><span>👑 АДМИН-ПАНЕЛЬ</span><span style="font-size:11px;color:#aaa">[А / F]</span></h3>
+    <div class="ag">
+      <button class="ab" id="a1">+10 000 Монет 🪙</button><button class="ab" id="a2">+5 000 Очков ⭐</button>
+      <button class="ab" id="a3">Режим Бога: ВЫКЛ</button><button class="ab" id="a4">Спавн врагов: ВКЛ</button>
+      <button class="ab" id="a5">Убить всех врагов</button><button class="ab" id="a6">Заморозка: ВЫКЛ</button>
+      <button class="ab" id="a7">Супер-скорость: ВЫКЛ</button><button class="ab" id="a8">Мега-магнит: ВЫКЛ</button>
+      <button class="ab" id="a9">Дождь монет 🪙</button><button class="ab" id="a10">Открыть всё</button>
+    </div>
+  </div>
+  <div id="s0" class="ov">
+    <h1>NEON DODGE &amp; DASH v8</h1>
+    <p class="sub">Полная версия со <b>звуковыми эффектами</b>, всеми локациями (<b>Цитадель Богов x4</b>, <b>Дом хакера x5</b>, <b>Дом Админов x7</b>), способностями <b>Хакер</b> и <b>Админ</b>!</p>
+    <div class="ct">
+      <div><span class="k">Стрелки / W S D</span> — движение</div><div><span class="k">ЛКМ / Enter</span> — удар мечом</div>
+      <div><span class="k">У (лат. E)</span> — способность / Хакер</div><div><span class="k">А (лат. F)</span> — Чит-меню Админа</div>
+    </div>
+    <div class="r"><button id="bp">ИГРАТЬ</button><button id="bs" class="gld">МАГАЗИН 🪙</button></div>
+  </div>
+  <div id="s1" class="ov hide">
+    <h2>МАГАЗИН И УЛУЧШЕНИЯ</h2>
+    <p class="sub" style="margin-bottom:8px">Баланс: <span id="scn" style="color:#ffd700;font-weight:700">0</span> 🪙</p>
+    <div class="tb">
+      <button id="tl" class="t a">🌌 ЛОКАЦИИ</button><button id="ta" class="t">⚡ СПОСОБНОСТИ</button>
+      <button id="tw" class="t">⚔️ МЕЧИ</button><button id="tk" class="t">🎭 СКИНЫ</button>
+    </div>
+    <div id="sg" class="gr"></div>
+    <div class="r"><button id="bb" class="s">НАЗАД</button><button id="bsp">В БОЙ!</button></div>
+  </div>
+  <div id="s2" class="ov hide"><h1>ПАУЗА</h1><div class="r"><button id="br">ПРОДОЛЖИТЬ</button><button id="bm" class="s">В МЕНЮ</button></div></div>
+  <div id="s3" class="ov hide">
+    <h1 style="color:#ff0055">ИГРА ОКОНЧЕНА</h1>
+    <p class="sub">Счёт: <b id="fs" style="color:#00f3ff">0</b> | Рекорд: <b id="fb" style="color:#ffd700">0</b> | За бой: <b id="fr" style="color:#ffd700">+0</b> 🪙</p>
+    <div class="r"><button id="brt">ЕЩЁ РАЗ</button><button id="bos" class="gld">МАГАЗИН 🪙</button></div>
+  </div>
+</div>
+<script>
+(()=>{
+const c=document.getElementById('c'),x=c.getContext('2d'),AC=window.AudioContext||window.webkitAudioContext;
+let ax=null,mute=false;
+const sfx=(t)=>{
+  if(mute)return;
+  try{
+    if(!ax)ax=new AC();if(ax.state==='suspended')ax.resume();
+    const o=ax.createOscillator(),g=ax.createGain(),n=ax.currentTime;
+    o.connect(g);g.connect(ax.destination);
+    if(t==='sw'){o.type='sawtooth';o.frequency.setValueAtTime(520,n);o.frequency.exponentialRampToValueAtTime(110,n+.12);g.gain.setValueAtTime(.15,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.start(n);o.stop(n+.12);}
+    else if(t==='cn'){o.type='sine';o.frequency.setValueAtTime(880,n);o.frequency.setValueAtTime(1320,n+.05);g.gain.setValueAtTime(.14,n);g.gain.exponentialRampToValueAtTime(.001,n+.14);o.start(n);o.stop(n+.14);}
+    else if(t==='kl'){o.type='square';o.frequency.setValueAtTime(240,n);o.frequency.exponentialRampToValueAtTime(55,n+.16);g.gain.setValueAtTime(.16,n);g.gain.exponentialRampToValueAtTime(.001,n+.16);o.start(n);o.stop(n+.16);}
+    else if(t==='ab'){o.type='triangle';o.frequency.setValueAtTime(280,n);o.frequency.exponentialRampToValueAtTime(950,n+.28);g.gain.setValueAtTime(.22,n);g.gain.exponentialRampToValueAtTime(.001,n+.28);o.start(n);o.stop(n+.28);}
+    else if(t==='sh'){o.type='sine';o.frequency.setValueAtTime(600,n);o.frequency.exponentialRampToValueAtTime(160,n+.2);g.gain.setValueAtTime(.18,n);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.start(n);o.stop(n+.2);}
+    else if(t==='bu'){o.type='sine';o.frequency.setValueAtTime(520,n);o.frequency.setValueAtTime(780,n+.07);o.frequency.setValueAtTime(1040,n+.14);g.gain.setValueAtTime(.16,n);g.gain.exponentialRampToValueAtTime(.001,n+.25);o.start(n);o.stop(n+.25);}
+    else if(t==='go'){o.type='sawtooth';o.frequency.setValueAtTime(300,n);o.frequency.linearRampToValueAtTime(50,n+.55);g.gain.setValueAtTime(.25,n);g.gain.exponentialRampToValueAtTime(.001,n+.55);o.start(n);o.stop(n+.55);}
+  }catch(e){}
+};
+
+const AB=[
+  {id:'none',n:'Нет способности',d:'Купите навыки в магазине!',p:0,cd:1,du:0,cl:'#557799'},
+  {id:'dash',n:'1. Неоновый Рывок',d:'Рывок с неуязвимостью и пробитием врагов. [У]',p:10,cd:90,du:12,cl:'#00f3ff'},
+  {id:'invuln',n:'2. Энерго-Щит Бога',d:'Полная неуязвимость на 10с! Откат: 40с. [У]',p:50,cd:2400,du:600,cl:'#39ff14'},
+  {id:'invis',n:'3. Призрачный Режим',d:'Невидимость + неуязвимость на 12с! Откат: 40с. [У]',p:500,cd:2400,du:720,cl:'#b84dff'},
+  {id:'wipe',n:'4. Аннигиляция',d:'Убивает всех врагов и блокирует спавн на 10с! [У]',p:750,cd:2700,du:600,cl:'#ff2a55'},
+  {id:'omni',n:'5. АБСОЛЮТ (Всё сразу)',d:'Все эффекты сразу на 12с! Откат: 40с. [У]',p:5000,cd:2400,du:720,cl:'#ffd700',lg:1},
+  {id:'hacker',n:'6. ХАКЕР (Взлом)',d:'Всё из АБСОЛЮТА + отключает врагов навсегда до повторного [У]!',p:7500,cd:30,du:720,cl:'#00ff66',hk:1},
+  {id:'admin',n:'7. АДМИН (Создатель)',d:'Даёт ВСЕ способности сразу + открывает ЧИТ-МЕНЮ на кнопку [А] (лат. F)!',p:10000,cd:20,du:720,cl:'#ff0055',ad:1}
+];
+const SW=[
+  {id:'starter',n:'Энерго-Клинок',d:'Базовый лазерный меч.',p:0,cl:'#00f3ff',r:70,a:1.5,cd:24,wv:0,cb:0},
+  {id:'katana',n:'Алая Катана',d:'Быстрые удары, дальность 80.',p:60,cl:'#ff2a55',r:80,a:1.65,cd:15,wv:0,cb:0},
+  {id:'cleaver',n:'Изумрудный Секач',d:'Широкий размах 210°, дальность 90.',p:150,cl:'#39ff14',r:90,a:2.2,cd:21,wv:0,cb:0},
+  {id:'scythe',n:'Коса Бездны',d:'Запускает летящую волну при ударе.',p:350,cl:'#b84dff',r:95,a:1.9,cd:20,wv:1,cb:0},
+  {id:'solar',n:'Солнечный Двуручник',d:'Волна света и +1 монета за врага.',p:650,cl:'#ff9900',r:108,a:2.3,cd:18,wv:1,cb:1},
+  {id:'excalibur',n:'Мифический Экскалибур',d:'ЛЕГЕНДА (1000 🪙): Удар 360°, волна и +3 монеты!',p:1000,cl:'#ffd700',r:128,a:6.3,cd:13,wv:1,cb:3,lg:1}
+];
+const SK=[
+  {id:'cyan',n:'Неон Шар',d:'Классика.',p:0,cl:'#00f3ff',sh:'c'},
+  {id:'crim',n:'Алый Ромб',d:'Огненный кристалл.',p:25,cl:'#ff2a55',sh:'d'},
+  {id:'em',n:'Токсин Гекс',d:'Шестиугольник.',p:50,cl:'#39ff14',sh:'h'},
+  {id:'gold',n:'Золотая Звезда',d:'Звезда удачи.',p:90,cl:'#ffd700',sh:'s'},
+  {id:'void',n:'Кольцо Бездны',d:'Тёмная материя.',p:140,cl:'#b84dff',sh:'r'},
+  {id:'rb',n:'Радуга',d:'Переливается цветом.',p:220,cl:'#ff00ff',sh:'rb'}
+];
+const LC=[
+  {id:'grid',n:'Кибер-Сетка',d:'Награда x1 🪙',p:0,m:1,t:'#0e1326',b:'#05070e',g:'rgba(0,243,255,.08)',br:'#00f3ff'},
+  {id:'lava',n:'Ядро Вулкана',d:'Награда x1.5 🪙',p:40,m:1.5,t:'#290a0e',b:'#0f0305',g:'rgba(255,85,0,.1)',br:'#ff5500'},
+  {id:'mat',n:'Матрица',d:'Награда x2 🪙',p:85,m:2,t:'#062112',b:'#020a05',g:'rgba(57,255,20,.09)',br:'#39ff14'},
+  {id:'ret',n:'Ретровейв',d:'Награда x2.5 🪙',p:130,m:2.5,t:'#260b2e',b:'#0d0414',g:'rgba(255,0,170,.11)',br:'#ff00aa'},
+  {id:'cit',n:'Золотая Цитадель',d:'Награда x3 🪙',p:200,m:3,t:'#292005',b:'#0d0901',g:'rgba(255,215,0,.1)',br:'#ffd700'},
+  {id:'gods',n:'Цитадель Богов',d:'Небесные храмы и золотые молнии. Награда x4 🪙!',p:500,m:4,t:'#2b2410',b:'#0a0802',g:'rgba(255,240,150,.12)',br:'#fff2a6',lg:1},
+  {id:'hackhouse',n:'Дом хакера',d:'Тёмный бункер: на фоне сидят хакеры и бежит код! Награда x5 🪙!',p:750,m:5,t:'#031c0d',b:'#010804',g:'rgba(0,255,102,.1)',br:'#00ff66',hk:1},
+  {id:'adminhouse',n:'Дом Админов',d:'Тронный зал создателей игры с коронами и серверами. Награда x7 🪙!',p:1250,m:7,t:'#2e0415',b:'#090105',g:'rgba(255,0,85,.13)',br:'#ff0055',ad:1}
+];
+
+let sv={coins:0,best:0,uA:['none'],eA:'none',uW:['starter'],eW:'starter',uS:['cyan'],eS:'cyan',uL:['grid'],eL:'grid'};
+try{const r=localStorage.getItem('ndd_v8')||localStorage.getItem('ndd_v7');if(r){const d=JSON.parse(r);sv=Object.assign(sv,d);if(d.uAb)sv.uA=d.uAb;if(d.eAb)sv.eA=d.eAb;if(d.uSw)sv.uW=d.uSw;if(d.eSw)sv.eW=d.eSw;if(d.uSk)sv.uS=d.uSk;if(d.eSk)sv.eS=d.eSk;if(d.uLc)sv.uL=d.uLc;if(d.eLc)sv.eL=d.eLc;}}catch(e){}
+const save=()=>{try{localStorage.setItem('ndd_v8',JSON.stringify(sv));}catch(e){}};
+
+let tab='loc',st='START',sc=0,rc=0,fc=0,df=1,shk=0;
+const ks={},ms={x:410,y:290};
+const p={x:410,y:290,r:13,sp:4.7,sh:0,aim:0,st:0,scd:0,acd:0,dt:0,it:0,ivt:0,nst:0,hl:0,tr:[]};
+const ch={god:0,frz:0,fst:0,mag:0};
+let en=[],bu=[],it=[],wv=[],pt=[],tx=[];
+const rn=Array.from({length:41},(_,i)=>({x:i*20+6,y:Math.random()*580,s:2+Math.random()*3}));
+
+const gA=()=>AB.find(a=>a.id===sv.eA)||AB[0];
+const gW=()=>SW.find(s=>s.id===sv.eW)||SW[0];
+const gS=()=>SK.find(s=>s.id===sv.eS)||SK[0];
+const gL=()=>LC.find(l=>l.id===sv.eL)||LC[0];
+const $=id=>document.getElementById(id);
+
+function appL(){const l=gL();$('w').style.borderColor=l.br;$('lb').textContent=`${l.n} (x${l.m} 🪙)`;}
+function uHUD(){
+  $('sc').textContent=Math.floor(sc);$('cn').textContent=sv.coins;$('shb').style.display=p.sh?'inline-block':'none';
+  const sb=$('stb');
+  if(sv.eA==='admin'){sb.style.display='inline-block';sb.style.color='#ff2a55';sb.style.borderColor='#ff2a55';sb.textContent=p.hl?'АДМИН [А-ЧИТ | У-ВРАГИ]':'АДМИН [А - ЧИТ-МЕНЮ]';}
+  else if(p.hl){sb.style.display='inline-block';sb.style.color='#00ff66';sb.style.borderColor='#00ff66';sb.textContent='ХАКЕР: ВРАГИ ОТКЛ [У]';}
+  else if(p.nst>0){sb.style.display='inline-block';sb.style.color='#ffd700';sb.style.borderColor='#ffd700';sb.textContent=`НЕТ ВРАГОВ: ${Math.ceil(p.nst/60)}с`;}
+  else if(p.ivt>0){sb.style.display='inline-block';sb.style.color='#ffd700';sb.style.borderColor='#ffd700';sb.textContent=`НЕВИДИМ+ЩИТ: ${Math.ceil(p.ivt/60)}с`;}
+  else if(p.it>0){sb.style.display='inline-block';sb.style.color='#ffd700';sb.style.borderColor='#ffd700';sb.textContent=`НЕУЯЗВИМ: ${Math.ceil(p.it/60)}с`;}
+  else sb.style.display='none';
+  const sw=gW(),ab=gA();
+  $('sb').style.width=Math.max(0,Math.min(100,(1-p.scd/sw.cd)*100))+'%';$('sb').style.background=p.scd===0?sw.cl:'#557799';
+  const ar=ab.id==='none'?0:(p.hl?1:1-p.acd/ab.cd);
+  $('ab').style.width=Math.max(0,Math.min(100,ar*100))+'%';$('ab').style.background=(ab.id!=='none'&&(p.acd===0||p.hl))?ab.cl:'#557799';
+}
+function rst(){Object.assign(p,{x:410,y:290,sh:0,st:0,scd:0,acd:0,dt:0,it:0,ivt:0,nst:0,hl:0,tr:[]});en=[];bu=[];it=[];wv=[];pt=[];tx=[];sc=0;rc=0;fc=0;df=1;shk=0;$('ap').classList.add('hide');appL();uHUD();}
+const spP=(X,Y,cl,n)=>{for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*4;pt.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:30,cl,sz:2+Math.random()*2.5});}};
+const adT=(X,Y,t,cl)=>tx.push({x:X,y:Y,t,cl,l:48});
+const aDf=(a,b)=>{let d=a-b;while(d>3.1416)d-=6.2832;while(d<-3.1416)d+=6.2832;return d;};
+
+function klE(e,bn=0){
+  const l=gL(),sw=gW(),c=Math.max(1,Math.round((1+sw.cb+bn+e.cd2)*l.m));
+  sv.coins+=c;rc+=c;sc+=30+e.cd2*20;sfx('kl');spP(e.x,e.y,e.cl,15);adT(e.x,e.y,`+${c} 🪙`,'#ffd700');
+}
+function useA(){
+  const ab=gA();if(ab.id==='none')return;
+  if(ab.id==='hacker'||ab.id==='admin'){
+    if(p.hl){p.hl=0;p.acd=20;sfx('ab');adT(p.x,p.y-25,'ВРАГИ СНОВА ПОЯВЛЯЮТСЯ!','#ff2a55');uAdm();spE();return;}
+    if(p.acd>0)return;
+    p.hl=1;p.dt=16;p.ivt=ab.du;p.it=ab.du;en.forEach(e=>klE(e));en=[];bu=[];shk=16;sfx('ab');spP(p.x,p.y,ab.cl,25);
+    adT(p.x,p.y-35,ab.id==='admin'?'[АДМИН] ПОЛНЫЙ КОНТРОЛЬ! (А - ЧИТЫ)':'[ХАКЕР] ВРАГИ СТЁРТЫ! [У - ВЕРНУТЬ]',ab.cl);uAdm();return;
+  }
+  if(p.acd>0)return;
+  p.acd=ab.cd;sfx('ab');
+  if(ab.id==='dash'||ab.id==='omni'){p.dt=14;spP(p.x,p.y,'#00f3ff',18);}
+  if(ab.id==='invuln'){p.it=ab.du;adT(p.x,p.y-20,'НЕУЯЗВИМОСТЬ 10с!','#39ff14');}
+  if(ab.id==='invis'||ab.id==='omni'){p.ivt=ab.du;p.it=ab.du;adT(p.x,p.y-20,ab.id==='omni'?'АБСОЛЮТ АКТИВИРОВАН!':'НЕВИДИМОСТЬ + ЩИТ 12с!','#b84dff');}
+  if(ab.id==='wipe'||ab.id==='omni'){en.forEach(e=>klE(e));en=[];bu=[];p.nst=ab.du;shk=15;adT(p.x,p.y-38,'ВСЕ ВРАГИ УНИЧТОЖЕНЫ!','#ff2a55');}
+}
+function tAdm(){if(sv.eA!=='admin')return;$('ap').classList.toggle('hide');uAdm();}
+function uAdm(){
+  const s=(i,t,v)=>{$(i).textContent=t+(v?'ВКЛ':'ВЫКЛ');$(i).classList.toggle('on',!!v);};
+  s('a3','Режим Бога: ',ch.god);s('a4','Спавн врагов: ',!p.hl);s('a6','Заморозка: ',ch.frz);s('a7','Супер-скорость: ',ch.fst);s('a8','Мега-магнит: ',ch.mag);
+}
+function swS(){
+  const sw=gW();if(p.scd>0)return;
+  p.st=9;p.scd=sw.cd;sfx('sw');
+  if(sw.wv)wv.push({x:p.x+Math.cos(p.aim)*18,y:p.y+Math.sin(p.aim)*18,vx:Math.cos(p.aim)*9.5,vy:Math.sin(p.aim)*9.5,a:p.aim,r:sw.lg?34:22,cl:sw.lg?'#ffd700':sw.cl,l:sw.lg?52:36});
+}
+function spE(){
+  if(p.nst>0||p.hl)return;
+  const sd=Math.floor(Math.random()*4),m=25;
+  let X=sd===0?Math.random()*820:sd===1?820+m:sd===2?Math.random()*820:-m,Y=sd===0?-m:sd===1?Math.random()*580:sd===2?580+m:Math.random()*580;
+  const r=Math.random();let tp='n',rd=11,sp=(2.1+Math.random()*1.2)*(1+df*.06),cl='#ff0055',hp=1,cd2=0,cd=0;
+  if(r>.84){tp='tk';rd=18;sp=1.25+df*.03;cl='#ff6600';hp=3;cd2=2;}
+  else if(r>.68){tp='sn';rd=12;sp=1.5;cl='#00e5ff';cd2=1;cd=110;}
+  else if(r>.52){tp='tl';rd=11;sp=2;cl='#d500f9';cd2=1;cd=130;}
+  else if(r>.35){tp='fs';rd=8.5;sp=3.7+df*.05;cl='#ff2a85';}
+  const a=Math.atan2(p.y-Y,p.x-X)+(Math.random()-.5)*.4;
+  en.push({x:X,y:Y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:rd,sp,cl,tp,hp,cd2,cd,ht:0,l:700});
+}
+function spI(ft){
+  const r=Math.random();let t=ft||'cn',cl='#ffd700',rd=10;
+  if(!ft){if(r>.88){t='bm';cl='#b84dff';rd=11;}else if(r>.75&&!p.sh){t='sh';cl='#39ff14';rd=11;}else if(r>.60){t='mg';cl='#ff9900';rd=13;}}
+  else if(t==='mg'){cl='#ff9900';rd=13;}
+  it.push({x:45+Math.random()*730,y:55+Math.random()*480,r:rd,t,cl,l:500});
+}
+function endG(){
+  st='OVER';shk=18;sfx('go');spP(p.x,p.y,'#ff0055',35);$('ap').classList.add('hide');
+  const fs=Math.floor(sc);if(fs>sv.best)sv.best=fs;save();
+  $('fs').textContent=fs;$('fb').textContent=sv.best;$('fr').textContent='+'+rc;$('s3').classList.remove('hide');
+}
+function upd(){
+  if(st!=='PLAY')return;
+  fc++;const l=gL(),sw=gW();sc+=.15*(1+df*.1);df=1+Math.floor(fc/600);if(shk>0)shk--;
+  p.aim=Math.atan2(ms.y-p.y,ms.x-p.x);
+  let dx=0,dy=0;
+  if(ks['KeyW']||ks['ArrowUp'])dy--;if(ks['KeyS']||ks['ArrowDown'])dy++;
+  if(ks['ArrowLeft']||(sv.eA!=='admin'&&ks['KeyA']))dx--;if(ks['KeyD']||ks['ArrowRight'])dx++;
+  if(dx||dy){const ln=Math.hypot(dx,dy);dx/=ln;dy/=ln;}
+  const sp=p.dt>0?14.5:(ch.fst?9.2:p.sp);
+  p.x=Math.max(p.r,Math.min(820-p.r,p.x+dx*sp));p.y=Math.max(p.r,Math.min(580-p.r,p.y+dy*sp));
+  if(p.dt>0){p.dt--;p.tr.push({x:p.x,y:p.y,a:.8});}
+  if(p.it>0)p.it--;if(p.ivt>0)p.ivt--;if(p.nst>0)p.nst--;if(p.acd>0)p.acd--;if(p.st>0)p.st--;if(p.scd>0)p.scd--;
+  for(let i=p.tr.length-1;i>=0;i--){p.tr[i].a-=.08;if(p.tr[i].a<=0)p.tr.splice(i,1);}
+  if(fc%Math.max(15,42-df*3)===0)spE();
+  if(fc%130===0&&it.length<4)spI();
+  const inv=p.dt>0||p.it>0||p.ivt>0||p.hl||ch.god,ivs=p.ivt>0||p.hl;
+
+  for(let i=wv.length-1;i>=0;i--){
+    const w=wv[i];w.x+=w.vx;w.y+=w.vy;w.l--;
+    for(let j=en.length-1;j>=0;j--)if(Math.hypot(w.x-en[j].x,w.y-en[j].y)<w.r+en[j].r){klE(en[j]);en.splice(j,1);}
+    if(w.l<=0)wv.splice(i,1);
+  }
+  for(let i=bu.length-1;i>=0;i--){
+    const b=bu[i];if(!ch.frz){b.x+=b.vx;b.y+=b.vy;}b.l--;
+    if(Math.hypot(p.x-b.x,p.y-b.y)<p.r+b.r){
+      bu.splice(i,1);if(inv)continue;
+      if(p.sh){p.sh=0;sfx('sh');adT(p.x,p.y-15,'ЩИТ РАЗБИТ!','#39ff14');continue;}
+      endG();return;
+    }
+    if(b.l<=0||b.x<0||b.x>820||b.y<0||b.y>580)bu.splice(i,1);
+  }
+  for(let i=en.length-1;i>=0;i--){
+    const e=en[i];e.l--;if(e.ht>0)e.ht--;
+    if(!ch.frz){
+      if(!ivs){
+        if(e.tp==='tk'){const a=Math.atan2(p.y-e.y,p.x-e.x);e.vx=Math.cos(a)*e.sp;e.vy=Math.sin(a)*e.sp;}
+        else if(e.tp==='sn'){const d=Math.hypot(p.x-e.x,p.y-e.y),a=Math.atan2(p.y-e.y,p.x-e.x);if(d>240){e.vx=Math.cos(a)*e.sp;e.vy=Math.sin(a)*e.sp;}else{e.vx*=.9;e.vy*=.9;}e.cd--;if(e.cd<=0){e.cd=130;bu.push({x:e.x,y:e.y,vx:Math.cos(a)*5.5,vy:Math.sin(a)*5.5,r:5,l:160});}}
+        else if(e.tp==='tl'){e.cd--;if(e.cd<=0){e.cd=140;spP(e.x,e.y,'#d500f9',10);const a=Math.random()*6.28;e.x=Math.max(40,Math.min(780,p.x+Math.cos(a)*130));e.y=Math.max(40,Math.min(540,p.y+Math.sin(a)*130));spP(e.x,e.y,'#d500f9',10);const na=Math.atan2(p.y-e.y,p.x-e.x);e.vx=Math.cos(na)*e.sp;e.vy=Math.sin(na)*e.sp;}}
+      }
+      e.x+=e.vx;e.y+=e.vy;
+    }
+    const d=Math.hypot(p.x-e.x,p.y-e.y);
+    if(p.st>0&&e.ht===0&&d<=sw.r+e.r){
+      const ea=Math.atan2(e.y-p.y,e.x-p.x);
+      if(sw.a>=6.2||Math.abs(aDf(ea,p.aim))<=sw.a/2){
+        e.hp--;e.ht=10;shk=4;e.vx=-Math.cos(ea)*5;e.vy=-Math.sin(ea)*5;spP(e.x,e.y,'#fff',8);
+        if(e.hp<=0){klE(e);en.splice(i,1);continue;}else{sfx('sh');adT(e.x,e.y-12,`HP: ${e.hp}`,'#ff6600');}
+      }
+    }
+    if(d<p.r+e.r-2){
+      if(inv){klE(e);en.splice(i,1);continue;}
+      if(p.sh){p.sh=0;sfx('sh');adT(p.x,p.y-15,'ЩИТ РАЗБИТ!','#39ff14');en.splice(i,1);continue;}
+      endG();return;
+    }
+    if(e.l<=0||e.x<-80||e.x>900||e.y<-80||e.y>660)en.splice(i,1);
+  }
+  for(let i=it.length-1;i>=0;i--){
+    const o=it[i];o.l--;const d=Math.hypot(p.x-o.x,p.y-o.y);
+    if(d<(ch.mag?900:85)){o.x+=(p.x-o.x)*(ch.mag?.18:.07);o.y+=(p.y-o.y)*(ch.mag?.18:.07);}
+    if(d<p.r+o.r+4){
+      spP(o.x,o.y,o.cl,14);
+      if(o.t==='cn'){const c=Math.max(1,Math.round(l.m));sv.coins+=c;rc+=c;sc+=20;sfx('cn');adT(o.x,o.y,`+${c} 🪙`,'#ffd700');}
+      else if(o.t==='mg'){const c=Math.max(5,Math.round(5*l.m));sv.coins+=c;rc+=c;sc+=100;sfx('cn');adT(o.x,o.y,`+${c} 🪙!`,'#ff9900');}
+      else if(o.t==='sh'){p.sh=1;sfx('ab');adT(o.x,o.y,'ЩИТ!','#39ff14');}
+      else if(o.t==='bm'){en.forEach(e=>klE(e));en=[];bu=[];shk=12;sfx('ab');adT(o.x,o.y,'ИМПУЛЬС!','#b84dff');}
+      it.splice(i,1);continue;
+    }
+    if(o.l<=0)it.splice(i,1);
+  }
+  for(let i=pt.length-1;i>=0;i--){pt[i].x+=pt[i].vx;pt[i].y+=pt[i].vy;pt[i].l--;if(pt[i].l<=0)pt.splice(i,1);}
+  for(let i=tx.length-1;i>=0;i--){tx[i].y-=.9;tx[i].l--;if(tx[i].l<=0)tx.splice(i,1);}
+  uHUD();
+}
+function drBg(l){
+  x.save();
+  if(l.id==='gods'){
+    x.strokeStyle='rgba(255,235,130,.16)';x.lineWidth=3;
+    x.beginPath();x.arc(410,290,140+Math.sin(fc*.03)*8,0,6.28);x.stroke();
+    x.beginPath();x.arc(410,290,210,0,6.28);x.stroke();
+    for(let a=0;a<6.28;a+=.785){x.beginPath();x.moveTo(410+Math.cos(a+fc*.005)*140,290+Math.sin(a+fc*.005)*140);x.lineTo(410+Math.cos(a+fc*.005)*210,290+Math.sin(a+fc*.005)*210);x.stroke();}
+  }else if(l.id==='hackhouse'){
+    x.fillStyle='rgba(0,255,102,.22)';x.font='12px monospace';
+    rn.forEach(r=>{r.y+=r.s;if(r.y>580)r.y=0;x.fillText((r.y+fc)%2>1?'1':'0',r.x,r.y);x.fillText((r.x+fc)%2>1?'0':'1',r.x,r.y-16);});
+    [170,410,650].forEach((hx,i)=>{
+      const hy=475;x.fillStyle='rgba(0,40,20,.75)';x.fillRect(hx-55,hy+20,110,12);
+      x.fillStyle='rgba(5,18,12,.9)';x.beginPath();x.arc(hx,hy-12,14,0,6.28);x.fill();
+      x.beginPath();x.moveTo(hx-24,hy+20);x.lineTo(hx-14,hy);x.lineTo(hx+14,hy);x.lineTo(hx+24,hy+20);x.fill();
+      x.fillStyle='rgba(0,255,102,.28)';x.strokeStyle='#00ff66';x.lineWidth=1.5;x.fillRect(hx-28,hy-16,56,32);x.strokeRect(hx-28,hy-16,56,32);
+      x.fillStyle='#00ff66';x.fillRect(hx-22,hy-9,18+((fc+i*11)%26),3);x.fillRect(hx-22,hy-2,36,3);x.fillRect(hx-22,hy+5,24,3);
+    });
+  }else if(l.id==='adminhouse'){
+    x.strokeStyle='rgba(255,0,85,.22)';x.lineWidth=2;
+    [70,750].forEach(sx=>{x.strokeRect(sx-25,110,50,360);for(let sy=130;sy<450;sy+=28){x.fillStyle=(fc+sy)%40<20?'rgba(255,0,85,.45)':'rgba(255,215,0,.35)';x.fillRect(sx-16,sy,32,8);}});
+    x.strokeStyle='rgba(255,215,0,.18)';x.lineWidth=4;x.beginPath();x.moveTo(350,320);x.lineTo(350,260);x.lineTo(380,290);x.lineTo(410,245);x.lineTo(440,290);x.lineTo(470,260);x.lineTo(470,320);x.closePath();x.stroke();
+  }
+  x.restore();
+}
+function draw(){
+  x.save();if(shk>0)x.translate((Math.random()-.5)*7,(Math.random()-.5)*7);
+  const l=gL(),gr=x.createRadialGradient(410,290,40,410,290,520);gr.addColorStop(0,l.t);gr.addColorStop(1,l.b);
+  x.fillStyle=gr;x.fillRect(0,0,820,580);
+  x.strokeStyle=l.g;x.lineWidth=1;
+  for(let X=0;X<820;X+=40){x.beginPath();x.moveTo(X,0);x.lineTo(X,580);x.stroke();}
+  for(let Y=0;Y<580;Y+=40){x.beginPath();x.moveTo(0,Y);x.lineTo(820,Y);x.stroke();}
+  drBg(l);
+  wv.forEach(w=>{x.save();x.translate(w.x,w.y);x.rotate(w.a);x.strokeStyle=w.cl;x.lineWidth=5;x.beginPath();x.arc(0,0,w.r,-.9,.9);x.stroke();x.restore();});
+  it.forEach(o=>{x.save();x.beginPath();x.arc(o.x,o.y,o.r,0,6.28);x.fillStyle=o.cl;x.fill();x.restore();});
+  bu.forEach(b=>{x.save();x.beginPath();x.arc(b.x,b.y,b.r,0,6.28);x.fillStyle='#00e5ff';x.fill();x.restore();});
+  en.forEach(e=>{
+    x.save();x.beginPath();x.arc(e.x,e.y,e.r,0,6.28);x.fillStyle=e.ht>0?'#fff':e.cl;x.fill();
+    if(e.tp==='tk'){x.strokeStyle='#ffd700';x.lineWidth=2.5;x.stroke();x.fillStyle='#fff';x.font='bold 11px sans-serif';x.textAlign='center';x.fillText(e.hp,e.x,e.y+4);}
+    else if(e.tp==='sn'){x.strokeStyle='#fff';x.lineWidth=2;x.stroke();}
+    x.restore();
+  });
+  if(st!=='OVER'){
+    const sw=gW(),sk=gS(),bc=sw.lg?`hsl(${(fc*6)%360},100%,55%)`:sw.cl;
+    if(p.st>0){x.save();x.translate(p.x,p.y);x.beginPath();if(sw.a>=6.2)x.arc(0,0,sw.r,0,6.28);else{x.moveTo(0,0);x.arc(0,0,sw.r,p.aim-sw.a/2,p.aim+sw.a/2);x.closePath();}x.fillStyle=bc;x.globalAlpha=.3;x.fill();x.restore();}
+    x.save();x.translate(p.x,p.y);x.rotate(p.aim);x.fillStyle=bc;x.fillRect(15,-3,sw.r*.65,6);x.restore();
+    x.save();x.translate(p.x,p.y);if(p.ivt>0)x.globalAlpha=.45;
+    let pc=sk.sh==='rb'?`hsl(${(fc*5)%360},100%,55%)`:sk.cl;if(p.dt>0)pc='#fff';
+    x.fillStyle=pc;x.beginPath();x.arc(0,0,p.r,0,6.28);x.fill();
+    if(sv.eA==='admin'||p.hl||p.it>0||p.sh||ch.god){x.strokeStyle=sv.eA==='admin'?'#ff0055':(p.hl?'#00ff66':(p.it>0?'#ffd700':'#39ff14'));x.lineWidth=3;x.beginPath();x.arc(0,0,p.r+6,0,6.28);x.stroke();}
+    x.restore();
+  }
+  pt.forEach(o=>{x.save();x.globalAlpha=o.l/30;x.fillStyle=o.cl;x.beginPath();x.arc(o.x,o.y,o.sz,0,6.28);x.fill();x.restore();});
+  tx.forEach(o=>{x.save();x.globalAlpha=o.l/48;x.fillStyle=o.cl;x.font='bold 13px sans-serif';x.textAlign='center';x.fillText(o.t,o.x,o.y);x.restore();});
+  x.restore();
+}
+function rSh(){
+  $('scn').textContent=sv.coins;const g=$('sg');g.innerHTML='';
+  const mk=(o,ua,ek,pc,ps,et,bt)=>{
+    const u=ua.includes(o.id),eq=sv[ek]===o.id,d=document.createElement('div');
+    d.className='c'+(eq?' sl':'')+(o.lg?' lg':'')+(o.hk?' hk':'')+(o.ad?' ad':'');
+    const pv=document.createElement('div');pv.className=pc;Object.assign(pv.style,ps);
+    const t=document.createElement('div');t.className='tt';t.textContent=o.n;if(o.lg)t.style.color='#ffd700';if(o.hk)t.style.color='#00ff66';if(o.ad)t.style.color='#ff2a55';
+    const ds=document.createElement('div');ds.className='ds';ds.textContent=o.d;
+    const b=document.createElement('button');
+    if(eq){b.textContent=et;b.disabled=1;}
+    else if(u){b.textContent='ВЫБРАТЬ';b.className='s';b.onclick=()=>{sv[ek]=o.id;sfx('cn');save();appL();uHUD();rSh();};}
+    else{b.textContent=`${bt} (${o.p} 🪙)`;b.className=o.ad?'adm':'gld';b.disabled=sv.coins<o.p;b.onclick=()=>{if(sv.coins>=o.p){sv.coins-=o.p;ua.push(o.id);sv[ek]=o.id;sfx('bu');save();appL();uHUD();rSh();}};}
+    d.append(pv,t,ds,b);g.appendChild(d);
+  };
+  if(tab==='loc')LC.forEach(l=>mk(l,sv.uL,'eL','pl',{background:`radial-gradient(${l.t},${l.b})`,borderColor:l.br},'АКТИВНА ✓','ОТКРЫТЬ'));
+  else if(tab==='abil')AB.filter(a=>a.id!=='none').forEach(a=>mk(a,sv.uA,'eA','pc',{background:a.cl,boxShadow:`0 0 10px ${a.cl}`},'АКТИВЕН ✓','КУПИТЬ'));
+  else if(tab==='sw')SW.forEach(s=>mk(s,sv.uW,'eW','ps',{background:s.cl,boxShadow:`0 0 10px ${s.cl}`},'В РУКАХ ✓','КУПИТЬ'));
+  else SK.forEach(s=>mk(s,sv.uS,'eS','pc',{background:s.cl},'НАДЕТО ✓','КУПИТЬ'));
+}
+
+$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'🔇':'🔊';};
+$('a1').onclick=()=>{sv.coins+=10000;sfx('bu');save();uHUD();adT(p.x,p.y-20,'+10 000 🪙','#ffd700');};
+$('a2').onclick=()=>{sc+=5000;sfx('cn');uHUD();adT(p.x,p.y-20,'+5 000 ОЧКОВ','#00f3ff');};
+$('a3').onclick=()=>{ch.god^=1;sfx('ab');uAdm();};
+$('a4').onclick=()=>{p.hl^=1;if(p.hl){en.forEach(e=>klE(e));en=[];bu=[];}sfx('ab');uAdm();};
+$('a5').onclick=()=>{en.forEach(e=>klE(e));en=[];bu=[];shk=14;};
+$('a6').onclick=()=>{ch.frz^=1;sfx('ab');uAdm();};
+$('a7').onclick=()=>{ch.fst^=1;sfx('ab');uAdm();};
+$('a8').onclick=()=>{ch.mag^=1;sfx('ab');uAdm();};
+$('a9').onclick=()=>{for(let i=0;i<15;i++)spI('mg');sfx('bu');adT(p.x,p.y-25,'ДОЖДЬ КРИСТАЛЛОВ!','#ffd700');};
+$('a10').onclick=()=>{sv.uA=AB.map(x=>x.id);sv.uW=SW.map(x=>x.id);sv.uS=SK.map(x=>x.id);sv.uL=LC.map(x=>x.id);sfx('bu');save();adT(p.x,p.y-25,'ВЕСЬ МАГАЗИН ОТКРЫТ!','#39ff14');};
+
+c.onmousemove=e=>{const r=c.getBoundingClientRect();ms.x=(e.clientX-r.left)*(820/r.width);ms.y=(e.clientY-r.top)*(580/r.height);};
+c.onmousedown=e=>{if(e.button===0&&st==='PLAY')swS();};
+window.onkeydown=e=>{
+  ks[e.code]=1;
+  if(e.code==='Enter'&&st==='PLAY'){e.preventDefault();swS();}
+  if((e.code==='KeyE'||e.key.toLowerCase()==='у')&&st==='PLAY'){e.preventDefault();useA();}
+  if((e.code==='KeyF'||e.key.toLowerCase()==='а')&&st==='PLAY'){e.preventDefault();tAdm();}
+  if(e.code==='Escape'||e.code==='KeyP'){if(st==='PLAY'){st='PAUSE';$('s2').classList.remove('hide');}else if(st==='PAUSE'){st='PLAY';$('s2').classList.add('hide');}}
+};
+window.onkeyup=e=>ks[e.code]=0;
+$('bp').onclick=()=>{rst();$('s0').classList.add('hide');st='PLAY';};
+$('bs').onclick=()=>{$('s0').classList.add('hide');$('s1').classList.remove('hide');rSh();};
+$('bos').onclick=()=>{$('s3').classList.add('hide');$('s1').classList.remove('hide');rSh();};
+$('bb').onclick=()=>{$('s1').classList.add('hide');$('s0').classList.remove('hide');};
+$('bsp').onclick=()=>{rst();$('s1').classList.add('hide');st='PLAY';};
+$('br').onclick=()=>{$('s2').classList.add('hide');st='PLAY';};
+$('bm').onclick=()=>{$('s2').classList.add('hide');$('s0').classList.remove('hide');st='START';};
+$('brt').onclick=()=>{rst();$('s3').classList.add('hide');st='PLAY';};
+[['tl','loc'],['ta','abil'],['tw','sw'],['tk','sk']].forEach(([i,t])=>{$(i).onclick=()=>{tab=t;document.querySelectorAll('.t').forEach(b=>b.classList.remove('a'));$(i).classList.add('a');rSh();};});
+
+appL();uHUD();
+(function lp(){upd();draw();requestAnimationFrame(lp);})();
+})();
+</script></body></html>
